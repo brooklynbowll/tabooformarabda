@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ТАБУ — Марабда</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-main: #F7FBF5;
+            --bg-card: #EFEBDC;
+            --accent-red: #C1121C;
+            --text-dark: #474A50;
+            --text-light: #ffffff;
+            --accent-green: #2E7D32;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background-color: var(--bg-main);
+            font-family: 'Proxima Nova', 'Montserrat', 'Segoe UI', sans-serif;
+            color: var(--text-dark);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            min-height: 100svh;
+            padding: 15px;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
+        /* --- ЭКРАН СТАРТА --- */
+        #start-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 20px;
+            margin-top: 5vh;
+            animation: fadeIn 0.5s ease;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            text-transform: uppercase;
+            color: var(--accent-red);
+            letter-spacing: 2px;
+        }
+
+        .rules {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: 12px;
+            max-width: 500px;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        .progress-info {
+            background: var(--bg-card);
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .progress-info b { color: var(--accent-red); }
+
+        .btn {
+            background-color: var(--accent-red);
+            color: var(--text-light);
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            box-shadow: 0 4px 15px rgba(193, 18, 28, 0.3);
+        }
+
+        .btn:active { transform: scale(0.95); }
+
+        .btn-small {
+            background: transparent;
+            color: var(--text-dark);
+            border: 1px solid rgba(0,0,0,0.15);
+            padding: 8px 16px;
+            font-size: 0.8rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* --- ЭКРАН ИГРЫ --- */
+        #game-screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 500px;
+            height: auto;
+            min-height: calc(100svh - 30px);
+            justify-content: flex-start;
+            flex-shrink: 0;
+        }
+
+        .timer-container {
+            width: 100%;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .timer {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--accent-red);
+            line-height: 1;
+        }
+
+        .timer.warning {
+            color: #000;
+            animation: pulse 1s infinite;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            width: 100%;
+            border-radius: 20px;
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            border: 2px solid rgba(0,0,0,0.05);
+            flex: 1 1 auto;
+            min-height: 180px;
+            justify-content: center;
+            margin: 15px 0;
+        }
+
+        .card-title {
+            color: var(--text-dark);
+            font-size: 1.6rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            line-height: 1.2;
+            margin-bottom: 10px;
+        }
+
+        .task-label {
+            color: var(--accent-red);
+            font-size: 0.8rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            border-bottom: 2px solid rgba(193, 18, 28, 0.2);
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            width: 90%;
+        }
+
+        .word-list {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .word-item {
+            color: var(--text-dark);
+            font-size: 1rem;
+            font-weight: 600;
+            background: rgba(255,255,255,0.6);
+            padding: 6px 12px;
+            border-radius: 8px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+            padding-bottom: max(20px, env(safe-area-inset-bottom));
+            flex-shrink: 0;
+        }
+
+        .btn-control {
+            flex: 1;
+            padding: 20px 10px;
+            font-size: 1.1rem;
+            border-radius: 15px;
+            box-shadow: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: var(--accent-red);
+            border: 2px solid var(--accent-red);
+        }
+
+        .btn-outline:active { background-color: rgba(193, 18, 28, 0.1); }
+
+        /* --- ЭКРАН РЕЗУЛЬТАТОВ --- */
+        #result-screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 700px;
+            height: 95vh;
+            overflow-y: auto;
+            padding-bottom: 20px;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .result-header {
+            text-align: center;
+            margin: 10px 0 20px;
+        }
+
+        .result-header h2 {
+            font-size: 2rem;
+            color: var(--accent-red);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .result-stats {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            justify-content: center;
+        }
+
+        .stat-badge {
+            background: var(--bg-card);
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 1rem;
+        }
+
+        .stat-badge.green { color: var(--accent-green); }
+        .stat-badge.red { color: var(--accent-red); }
+
+        .history-section {
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        .history-section h3 {
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            color: var(--text-light);
+        }
+
+        .history-section h3.guessed { background: var(--accent-green); }
+        .history-section h3.skipped { background: var(--accent-red); }
+
+        .history-item {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid rgba(0,0,0,0.1);
+        }
+
+        .history-item.guessed { border-left-color: var(--accent-green); }
+        .history-item.skipped { border-left-color: var(--accent-red); }
+
+        .history-item .dish-name {
+            font-weight: 800;
+            font-size: 1.05rem;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .history-item .forbidden-label {
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            color: var(--accent-red);
+            margin-bottom: 6px;
+        }
+
+        .history-item .forbidden-words {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .history-item .forbidden-word {
+            font-size: 0.85rem;
+            font-weight: 600;
+            background: rgba(193, 18, 28, 0.1);
+            color: var(--accent-red);
+            padding: 4px 10px;
+            border-radius: 6px;
+        }
+
+        .empty-note {
+            font-style: italic;
+            color: #999;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .round-info {
+            font-size: 0.85rem;
+            color: #777;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+    .settings{width:100%;display:grid;gap:12px;text-align:left}.settings label{display:grid;gap:5px;font-weight:600}.settings input,.settings select{width:100%;padding:10px;border:1px solid #777;border-radius:8px;font:inherit;background:white;color:var(--text-dark)}.score-row{display:flex;justify-content:space-between;gap:20px;padding:5px}#start-scoreboard,#result-scoreboard{padding:10px;width:100%;max-width:500px}#back-home-btn{margin:12px}.btn:disabled{opacity:.5}.hint-box{width:100%;margin-top:16px;padding-top:12px;border-top:2px solid rgba(193,18,28,.2);font-size:.9rem;line-height:1.4;text-align:left}.hint-box strong{color:var(--accent-red);font-size:.8rem;text-transform:uppercase;letter-spacing:1px}.hint-line{margin-top:6px;animation:fadeIn .4s ease}.hint-box[hidden]{display:none}</style>
+</head>
+<body>
+
+    <!-- Экран приветствия -->
+    <div id="start-screen">
+        <h1>Taboo</h1>
+        <div class="rules">
+            <p><strong>Цель игры:</strong> Угадать как можно больше позиций меню за выбранное время.</p>
+            <br>
+            <p><strong>Правила:</strong> Объясни блюдо или напиток только с помощью красочного описания: вкуса, аромата, текстуры, внешнего вида и подачи. Нельзя называть ингредиенты (даже если их нет на карточке), название, однокоренные слова и переводы.</p>
+        </div>
+        <div class="rules settings"><label>Время раунда<select id="round-duration"><option value="30">30 секунд</option><option value="60" selected>60 секунд</option></select></label><label>Имена игроков<input id="players-input" placeholder="Анна, Максим, Оля"><small style="font-size:.8rem;font-weight:400">Имена игроков обязательно вводите через запятую.</small></label></div><div class="progress-info" id="progress-info"></div><div id="start-scoreboard"></div>
+        <button class="btn" id="start-game-btn" type="button">Начать игру</button>
+        <button class="btn-small" id="reset-progress-btn" type="button">Сбросить прогресс</button>
+    </div>
+
+    <!-- Экран игры -->
+    <div id="game-screen">
+        <div class="timer-container">
+            <div class="timer" id="timer-display">01:00</div>
+            <div id="active-player"></div><div class="round-info" id="round-info"></div>
+        </div>
+
+        <div class="card">
+            <div class="card-title" id="display-title">Загрузка...</div>
+            <div class="task-label">Опиши вкус и подачу, не называя ингредиенты</div>
+            <ul class="word-list" id="display-words"></ul>
+            <div class="hint-box" id="hint-box" hidden aria-live="polite"><strong>Подсказки</strong><div id="hint-list"></div></div>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-control btn-outline" id="skip-card-btn" type="button">Пропустить</button>
+            <button class="btn btn-control" id="guess-card-btn" type="button">Угадали!</button>
+        </div>
+    </div>
+
+    <!-- Экран результатов -->
+    <div id="result-screen">
+        <div class="result-header">
+            <h2>Раунд окончен</h2><div id="result-player"></div><div id="result-scoreboard"></div>
+            <div class="result-stats">
+                <div class="stat-badge green">✅ Угадано: <span id="stat-guessed">0</span></div>
+                <div class="stat-badge red">❌ Пропущено: <span id="stat-skipped">0</span></div>
+            </div>
+        </div>
+
+        <div class="history-section">
+            <h3 class="guessed">Угаданные позиции</h3>
+            <div id="guessed-list"></div>
+        </div>
+
+        <div class="history-section">
+            <h3 class="skipped">Пропущенные позиции</h3>
+            <div id="skipped-list"></div>
+        </div>
+
+        <button class="btn" id="play-again-btn" type="button" style="margin-top: 10px;">Играть ещё</button><button class="btn-small" id="back-home-btn" type="button">На главный экран</button>
+    </div>
+
+    <script>
+        // Карточки меню Марабды
+        const tabooData = [
+  {
+    "t": "Хинкали с бараниной",
+    "w": [
+      "Мука",
+      "Вода",
+      "Баранина",
+      "Лук",
+      "Соль",
+      "Перец"
+    ],
+    "h": [
+      "сочный",
+      "складчатый",
+      "насыщенный",
+      "ароматный"
+    ]
+  },
+  {
+    "t": "Хинкали с сыром",
+    "w": [
+      "Мука",
+      "Вода",
+      "Сыр",
+      "Соль"
+    ],
+    "h": [
+      "нежный",
+      "тягучий",
+      "складчатый",
+      "горячий"
+    ]
+  },
+  {
+    "t": "Хинкали с телятиной",
+    "w": [
+      "Мука",
+      "Вода",
+      "Телятина",
+      "Лук",
+      "Соль",
+      "Перец"
+    ],
+    "h": [
+      "мягкий",
+      "сочный",
+      "складчатый",
+      "деликатный"
+    ]
+  },
+  {
+    "t": "Хинкали классические",
+    "w": [
+      "Мука",
+      "Вода",
+      "Мясной фарш",
+      "Лук",
+      "Соль",
+      "Перец"
+    ],
+    "h": [
+      "сочный",
+      "складчатый",
+      "горячий",
+      "ароматный"
+    ]
+  },
+  {
+    "t": "Борщ домашний",
+    "w": [
+      "Свёкла",
+      "Капуста",
+      "Картофель",
+      "Морковь",
+      "Лук",
+      "Томат"
+    ],
+    "h": [
+      "рубиновый",
+      "наваристый",
+      "согревающий",
+      "кисловатый"
+    ]
+  },
+  {
+    "t": "Солянка сборная",
+    "w": [
+      "Мясо",
+      "Копчёности",
+      "Солёные огурцы",
+      "Лук",
+      "Томат",
+      "Маслины"
+    ],
+    "h": [
+      "насыщенный",
+      "кисловатый",
+      "наваристый",
+      "пикантный"
+    ]
+  },
+  {
+    "t": "Уха из сёмги",
+    "w": [
+      "Сёмга",
+      "Картофель",
+      "Лук",
+      "Вода",
+      "Соль"
+    ],
+    "h": [
+      "ароматный",
+      "нежный",
+      "лёгкий",
+      "горячий"
+    ]
+  },
+  {
+    "t": "Харчо",
+    "w": [
+      "Мясо",
+      "Рис",
+      "Лук",
+      "Чеснок",
+      "Специи"
+    ],
+    "h": [
+      "пряный",
+      "густой",
+      "наваристый",
+      "согревающий"
+    ]
+  },
+  {
+    "t": "Аджика",
+    "w": [
+      "Острый перец",
+      "Чеснок",
+      "Соль",
+      "Пряности"
+    ],
+    "h": [
+      "жгучая",
+      "яркая",
+      "пикантная",
+      "насыщенная"
+    ]
+  },
+  {
+    "t": "Кетчуп",
+    "w": [
+      "Томаты",
+      "Сахар",
+      "Уксус",
+      "Соль"
+    ],
+    "h": [
+      "красный",
+      "густой",
+      "кисловатый",
+      "однородный"
+    ]
+  },
+  {
+    "t": "Наршараб",
+    "w": [
+      "Гранат",
+      "Гранатовый сок"
+    ],
+    "h": [
+      "терпкий",
+      "рубиновый",
+      "вязкий",
+      "глянцевый"
+    ]
+  },
+  {
+    "t": "Сацебели",
+    "w": [
+      "Томаты",
+      "Чеснок",
+      "Перец",
+      "Зелень",
+      "Соль"
+    ],
+    "h": [
+      "пряный",
+      "красный",
+      "густой",
+      "пикантный"
+    ]
+  },
+  {
+    "t": "Сметана",
+    "w": [
+      "Сливки",
+      "Закваска"
+    ],
+    "h": [
+      "белая",
+      "нежная",
+      "густая",
+      "прохладная"
+    ]
+  },
+  {
+    "t": "Ткемали",
+    "w": [
+      "Слива",
+      "Чеснок",
+      "Зелень",
+      "Перец",
+      "Соль"
+    ],
+    "h": [
+      "кислый",
+      "терпкий",
+      "пикантный",
+      "освежающий"
+    ]
+  },
+  {
+    "t": "Цезаридзе",
+    "w": [
+      "Листья салата",
+      "Сухарики",
+      "Сыр",
+      "Соус",
+      "Курица",
+      "Креветки",
+      "Сёмга"
+    ],
+    "h": [
+      "хрустящий",
+      "свежий",
+      "пикантный",
+      "сытный"
+    ]
+  },
+  {
+    "t": "Домашний по-грузински",
+    "w": [
+      "Томаты",
+      "Огурцы",
+      "Лук",
+      "Зелень"
+    ],
+    "h": [
+      "сочный",
+      "свежий",
+      "яркий",
+      "летний"
+    ]
+  },
+  {
+    "t": "Аджапсандал",
+    "w": [
+      "Баклажаны",
+      "Томаты",
+      "Перец",
+      "Лук",
+      "Чеснок",
+      "Зелень"
+    ],
+    "h": [
+      "томлёный",
+      "сочный",
+      "пряный",
+      "ароматный"
+    ]
+  },
+  {
+    "t": "Ассорти зелени",
+    "w": [
+      "Кинза",
+      "Петрушка",
+      "Укроп",
+      "Зелёный лук",
+      "Базилик"
+    ],
+    "h": [
+      "свежее",
+      "душистое",
+      "лёгкое",
+      "яркое"
+    ]
+  },
+  {
+    "t": "Бастурма",
+    "w": [
+      "Говядина",
+      "Соль",
+      "Пажитник",
+      "Чеснок",
+      "Перец"
+    ],
+    "h": [
+      "вяленая",
+      "плотная",
+      "пряная",
+      "терпкая"
+    ]
+  },
+  {
+    "t": "Блины",
+    "w": [
+      "Мука",
+      "Яйца",
+      "Молоко",
+      "Масло",
+      "Соль"
+    ],
+    "h": [
+      "тонкие",
+      "румяные",
+      "мягкие",
+      "тоненькие"
+    ]
+  },
+  {
+    "t": "Говяжий язык с хреном",
+    "w": [
+      "Говяжий язык",
+      "Хрен",
+      "Соль"
+    ],
+    "h": [
+      "нежный",
+      "тонкий",
+      "пикантный",
+      "холодный"
+    ]
+  },
+  {
+    "t": "Долма из говядины",
+    "w": [
+      "Говядина",
+      "Виноградные листья",
+      "Рис",
+      "Лук",
+      "Зелень"
+    ],
+    "h": [
+      "сочная",
+      "миниатюрная",
+      "пряная",
+      "кисловатая"
+    ]
+  },
+  {
+    "t": "Домашние сыры",
+    "w": [
+      "Молоко",
+      "Сыр",
+      "Закваска",
+      "Соль"
+    ],
+    "h": [
+      "нежные",
+      "солоноватые",
+      "упругие",
+      "мягкие"
+    ]
+  },
+  {
+    "t": "Овощная нарезка",
+    "w": [
+      "Огурцы",
+      "Томаты",
+      "Перец",
+      "Зелень"
+    ],
+    "h": [
+      "свежая",
+      "хрустящая",
+      "сочная",
+      "разноцветная"
+    ]
+  },
+  {
+    "t": "Рулетики из баклажан",
+    "w": [
+      "Баклажаны",
+      "Грецкие орехи",
+      "Чеснок",
+      "Зелень"
+    ],
+    "h": [
+      "нежные",
+      "свёрнутые",
+      "пикантные",
+      "ароматные"
+    ]
+  },
+  {
+    "t": "Сациви",
+    "w": [
+      "Птица",
+      "Грецкие орехи",
+      "Чеснок",
+      "Лук",
+      "Специи"
+    ],
+    "h": [
+      "густой",
+      "нежный",
+      "пряный",
+      "холодный"
+    ]
+  },
+  {
+    "t": "Селёдка с отварным картофелем",
+    "w": [
+      "Сельдь",
+      "Картофель",
+      "Лук",
+      "Масло"
+    ],
+    "h": [
+      "солоноватая",
+      "мягкая",
+      "сытная",
+      "домашняя"
+    ]
+  },
+  {
+    "t": "Соленья из Грузии",
+    "w": [
+      "Овощи",
+      "Соль",
+      "Вода",
+      "Пряности"
+    ],
+    "h": [
+      "хрустящие",
+      "кислые",
+      "пикантные",
+      "яркие"
+    ]
+  },
+  {
+    "t": "Картофель фри",
+    "w": [
+      "Картофель",
+      "Масло",
+      "Соль"
+    ],
+    "h": [
+      "золотистый",
+      "хрустящий",
+      "горячий",
+      "рассыпчатый"
+    ]
+  },
+  {
+    "t": "Наггетсы",
+    "w": [
+      "Курица",
+      "Панировка",
+      "Масло",
+      "Соль"
+    ],
+    "h": [
+      "хрустящие",
+      "золотистые",
+      "сочные",
+      "небольшие"
+    ]
+  },
+  {
+    "t": "Пицца пепперони",
+    "w": [
+      "Мука",
+      "Тесто",
+      "Томатный соус",
+      "Сыр",
+      "Пепперони"
+    ],
+    "h": [
+      "круглая",
+      "румяная",
+      "пикантная",
+      "тягучая"
+    ]
+  },
+  {
+    "t": "Сырные шарики",
+    "w": [
+      "Сыр",
+      "Панировка",
+      "Масло"
+    ],
+    "h": [
+      "круглые",
+      "хрустящие",
+      "тягучие",
+      "золотистые"
+    ]
+  },
+  {
+    "t": "Микс мороженого",
+    "w": [
+      "Молоко",
+      "Сливки",
+      "Сахар"
+    ],
+    "h": [
+      "ледяной",
+      "сладкий",
+      "тающий",
+      "нежный"
+    ]
+  },
+  {
+    "t": "Варенье в ассортименте",
+    "w": [
+      "Фрукты",
+      "Ягоды",
+      "Сахар"
+    ],
+    "h": [
+      "сладкое",
+      "густое",
+      "глянцевое",
+      "ароматное"
+    ]
+  },
+  {
+    "t": "Медовик",
+    "w": [
+      "Мёд",
+      "Мука",
+      "Яйца",
+      "Сахар",
+      "Крем"
+    ],
+    "h": [
+      "слоистый",
+      "нежный",
+      "пропитанный",
+      "сладкий"
+    ]
+  },
+  {
+    "t": "Пахлава",
+    "w": [
+      "Тесто",
+      "Орехи",
+      "Масло",
+      "Сахар",
+      "Сироп"
+    ],
+    "h": [
+      "слоистая",
+      "липкая",
+      "золотистая",
+      "сладкая"
+    ]
+  },
+  {
+    "t": "Чизкейк",
+    "w": [
+      "Сыр",
+      "Печенье",
+      "Масло",
+      "Сахар",
+      "Яйца"
+    ],
+    "h": [
+      "бархатистый",
+      "нежный",
+      "плотный",
+      "гладкий"
+    ]
+  },
+  {
+    "t": "Картофель по-деревенски",
+    "w": [
+      "Картофель",
+      "Масло",
+      "Соль",
+      "Специи"
+    ],
+    "h": [
+      "румяный",
+      "золотистый",
+      "хрустящий",
+      "мягкий"
+    ]
+  },
+  {
+    "t": "Лобио",
+    "w": [
+      "Фасоль",
+      "Лук",
+      "Чеснок",
+      "Зелень",
+      "Специи"
+    ],
+    "h": [
+      "густое",
+      "сытное",
+      "пряное",
+      "томлёное"
+    ]
+  },
+  {
+    "t": "Оджахури",
+    "w": [
+      "Мясо",
+      "Картофель",
+      "Лук",
+      "Чеснок",
+      "Зелень"
+    ],
+    "h": [
+      "румяное",
+      "сытное",
+      "сочное",
+      "горячее"
+    ]
+  },
+  {
+    "t": "Чашушули",
+    "w": [
+      "Говядина",
+      "Томаты",
+      "Лук",
+      "Перец",
+      "Чеснок",
+      "Зелень"
+    ],
+    "h": [
+      "томлёное",
+      "сочное",
+      "пряное",
+      "насыщенное"
+    ]
+  },
+  {
+    "t": "Чахохбили",
+    "w": [
+      "Курица",
+      "Томаты",
+      "Лук",
+      "Чеснок",
+      "Зелень"
+    ],
+    "h": [
+      "сочное",
+      "томлёное",
+      "ароматное",
+      "мягкое"
+    ]
+  },
+  {
+    "t": "Аджарский",
+    "w": [
+      "Мука",
+      "Тесто",
+      "Сыр",
+      "Яйцо",
+      "Масло"
+    ],
+    "h": [
+      "лодочка",
+      "румяный",
+      "тягучий",
+      "горячий"
+    ]
+  },
+  {
+    "t": "Кубдари",
+    "w": [
+      "Мука",
+      "Тесто",
+      "Мясо",
+      "Лук",
+      "Специи"
+    ],
+    "h": [
+      "круглый",
+      "сочный",
+      "сытный",
+      "пряный"
+    ]
+  },
+  {
+    "t": "Лобиани",
+    "w": [
+      "Мука",
+      "Тесто",
+      "Фасоль",
+      "Лук",
+      "Масло"
+    ],
+    "h": [
+      "круглый",
+      "сытный",
+      "мягкий",
+      "румяный"
+    ]
+  },
+  {
+    "t": "Пури из печи",
+    "w": [
+      "Мука",
+      "Вода",
+      "Дрожжи",
+      "Соль"
+    ],
+    "h": [
+      "душистый",
+      "воздушный",
+      "румяный",
+      "хрустящий"
+    ]
+  },
+  {
+    "t": "Хачапури Имерули",
+    "w": [
+      "Мука",
+      "Тесто",
+      "Сыр",
+      "Масло"
+    ],
+    "h": [
+      "круглый",
+      "закрытый",
+      "нежный",
+      "румяный"
+    ]
+  },
+  {
+    "t": "Хачапури Мегрули",
+    "w": [
+      "Мука",
+      "Тесто",
+      "Сыр",
+      "Масло"
+    ],
+    "h": [
+      "круглый",
+      "румяный",
+      "тягучий",
+      "запечённый"
+    ]
+  },
+  {
+    "t": "Хачапури на мангале",
+    "w": [
+      "Тесто",
+      "Мука",
+      "Сыр"
+    ],
+    "h": [
+      "дымный",
+      "румяный",
+      "вытянутый",
+      "тягучий"
+    ]
+  },
+  {
+    "t": "Хачапури на слоёном тесте",
+    "w": [
+      "Мука",
+      "Слоёное тесто",
+      "Сыр",
+      "Масло"
+    ],
+    "h": [
+      "слоистый",
+      "воздушный",
+      "хрустящий",
+      "золотистый"
+    ]
+  },
+  {
+    "t": "Барашек",
+    "w": [
+      "Баранина",
+      "Соль",
+      "Специи"
+    ],
+    "h": [
+      "дымная",
+      "сочная",
+      "насыщенная",
+      "румяная"
+    ]
+  },
+  {
+    "t": "Корейка барашка",
+    "w": [
+      "Баранина",
+      "Корейка",
+      "Соль",
+      "Специи"
+    ],
+    "h": [
+      "сочная",
+      "поджаренная",
+      "дымная",
+      "румяная"
+    ]
+  },
+  {
+    "t": "Купаты домашние",
+    "w": [
+      "Мясо",
+      "Фарш",
+      "Оболочка",
+      "Лук",
+      "Специи"
+    ],
+    "h": [
+      "сочные",
+      "плотные",
+      "пряные",
+      "румяные"
+    ]
+  },
+  {
+    "t": "Люля",
+    "w": [
+      "Фарш",
+      "Мясо",
+      "Лук",
+      "Соль",
+      "Специи",
+      "Курица",
+      "Баранина",
+      "Сыр"
+    ],
+    "h": [
+      "вытянутый",
+      "сочный",
+      "дымный",
+      "румяный"
+    ]
+  },
+  {
+    "t": "Овощи на мангале",
+    "w": [
+      "Баклажаны",
+      "Перец",
+      "Томаты",
+      "Овощи"
+    ],
+    "h": [
+      "дымные",
+      "мягкие",
+      "сочные",
+      "подпечённые"
+    ]
+  },
+  {
+    "t": "Свиная шея",
+    "w": [
+      "Свинина",
+      "Шея",
+      "Соль",
+      "Специи"
+    ],
+    "h": [
+      "сочная",
+      "дымная",
+      "румяная",
+      "нежная"
+    ]
+  },
+  {
+    "t": "Свиные рёбра",
+    "w": [
+      "Свинина",
+      "Рёбра",
+      "Соль",
+      "Специи"
+    ],
+    "h": [
+      "поджаренные",
+      "дымные",
+      "сочные",
+      "насыщенные"
+    ]
+  },
+  {
+    "t": "Сёмга на мангале",
+    "w": [
+      "Сёмга",
+      "Рыба",
+      "Соль",
+      "Масло"
+    ],
+    "h": [
+      "нежная",
+      "слоистая",
+      "румяная",
+      "сочная"
+    ]
+  },
+  {
+    "t": "Сибас на мангале",
+    "w": [
+      "Сибас",
+      "Рыба",
+      "Соль",
+      "Масло"
+    ],
+    "h": [
+      "целый",
+      "нежный",
+      "дымный",
+      "румяный"
+    ]
+  },
+  {
+    "t": "Филе грудки",
+    "w": [
+      "Курица",
+      "Грудка",
+      "Соль",
+      "Специи"
+    ],
+    "h": [
+      "мягкое",
+      "лёгкое",
+      "румяное",
+      "сочное"
+    ]
+  },
+  {
+    "t": "Шашлык из телятины",
+    "w": [
+      "Телятина",
+      "Соль",
+      "Специи"
+    ],
+    "h": [
+      "сочный",
+      "мягкий",
+      "дымный",
+      "румяный"
+    ]
+  }
+];
+
+
+const STORAGE_KEY='taboo_marabda_single_deck_v1';
+const $=id=>document.getElementById(id);
+function fresh(){const deck=tabooData.map((_,i)=>i);for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}return {deck,players:[],scores:[],turn:0,duration:60};}
+let progress=fresh(), timer=null, active=false, card=null, guessed=[], skipped=[], player=0, deadline=0, hintCount=0, hintStart=0;
+try{const p=JSON.parse(localStorage.getItem(STORAGE_KEY));if(p&&Array.isArray(p.deck)&&new Set(p.deck).size===p.deck.length&&p.deck.every(i=>Number.isInteger(i)&&i>=0&&i<tabooData.length)&&Array.isArray(p.players)&&Array.isArray(p.scores)&&p.players.length===p.scores.length&&Number.isInteger(p.turn)&&p.turn>=0)progress=p;}catch(e){}
+function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(progress));}catch(e){}}
+function names(){return [...new Set($('players-input').value.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean))];}
+function screen(id){for(const x of ['start-screen','game-screen','result-screen'])$(x).style.display=x===id?'flex':'none';}
+function scores(id){const el=$(id);el.replaceChildren();if(!progress.players.length)return;const h=document.createElement('strong');h.textContent='Общий счёт';el.append(h);progress.players.forEach((n,i)=>{const row=document.createElement('div');row.className='score-row';const a=document.createElement('span'),b=document.createElement('strong');a.textContent=n;b.textContent=progress.scores[i]+' угадано';row.append(a,b);el.append(row);});}
+function info(){$('progress-info').textContent='Осталось карточек: '+progress.deck.length+' из '+tabooData.length;scores('start-scoreboard');$('start-game-btn').disabled=!progress.deck.length;}
+function stop(){clearInterval(timer);timer=null;active=false;}
+function home(){stop();screen('start-screen');info();}
+function showCard(){if(!progress.deck.length){finish();return;}card=tabooData[progress.deck.shift()];hintCount=0;hintStart=Date.now()+20000;$('hint-list').replaceChildren();$('hint-box').hidden=true;save();$('display-title').textContent=card.t;const list=$('display-words');list.replaceChildren();card.w.forEach(w=>{const li=document.createElement('li');li.className='word-item';li.textContent=w;list.append(li);});$('round-info').textContent='Осталось карточек: '+progress.deck.length+' из '+tabooData.length;updateHints();}
+function updateHints(){if(!active||!card||Date.now()>=deadline||Date.now()<hintStart)return;const count=Math.min(card.h.length,1+Math.floor((Date.now()-hintStart)/3000));while(hintCount<count){const line=document.createElement('div');line.className='hint-line';line.textContent=(hintCount+1)+'. '+card.h[hintCount++];$('hint-list').append(line);}$('hint-box').hidden=false;}
+function tick(){const t=Math.max(0,Math.ceil((deadline-Date.now())/1000));$('timer-display').textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');$('timer-display').classList.toggle('warning',t<=10);if(!t)finish();else updateHints();}
+function startGame(){const entered=names();if(!entered.length){alert('Введите хотя бы одно имя игрока.');return;}if(!progress.deck.length){home();return;}stop();if(JSON.stringify(entered)!==JSON.stringify(progress.players)){progress.scores=entered.map(n=>progress.scores[progress.players.indexOf(n)]||0);progress.players=entered;progress.turn=0;}progress.duration=Number($('round-duration').value)===30?30:60;player=progress.turn%progress.players.length;guessed=[];skipped=[];card=null;active=true;screen('game-screen');$('active-player').textContent='Объясняет: '+progress.players[player];deadline=Date.now()+progress.duration*1000;showCard();tick();if(active)timer=setInterval(tick,200);}
+function record(ok){if(!active||!card)return;if(Date.now()>=deadline){finish();return;}(ok?guessed:skipped).push(card);card=null;if(ok)progress.scores[player]++;save();showCard();}
+function finish(){if(!active)return;stop();if(card){skipped.push(card);card=null;}progress.turn++;save();screen('result-screen');$('result-player').textContent='Игрок: '+progress.players[player];$('stat-guessed').textContent=guessed.length;$('stat-skipped').textContent=skipped.length;renderHistory('guessed-list',guessed,'guessed');renderHistory('skipped-list',skipped,'skipped');scores('result-scoreboard');$('play-again-btn').disabled=!progress.deck.length;$('play-again-btn').textContent=progress.deck.length?'Следующий игрок: '+progress.players[progress.turn%progress.players.length]:'Все карточки сыграны';info();}
+function reset(){if(!confirm('Сбросить колоду и результаты?'))return;stop();const entered=names();progress=fresh();progress.players=entered;progress.scores=entered.map(()=>0);progress.duration=Number($('round-duration').value);save();home();}
+        function renderHistory(containerId, cards, type) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = "";
+            if (cards.length === 0) {
+                container.innerHTML = '<div class="empty-note">Нет карточек</div>';
+                return;
+            }
+            cards.forEach(card => {
+                const item = document.createElement("div");
+                item.className = `history-item ${type}`;
+
+                const name = document.createElement("div");
+                name.className = "dish-name";
+                name.textContent = card.t;
+
+                const label = document.createElement("div");
+                label.className = "forbidden-label";
+                label.textContent = "Ингредиенты-табу";
+
+                const words = document.createElement("div");
+                words.className = "forbidden-words";
+                card.w.forEach(word => {
+                    const span = document.createElement("span");
+                    span.className = "forbidden-word";
+                    span.textContent = word;
+                    words.appendChild(span);
+                });
+
+                item.append(name, label, words);
+                container.appendChild(item);
+            });
+        }
+
+
+$('players-input').value=progress.players.join(', ');$('round-duration').value=progress.duration===30?'30':'60';
+$('start-game-btn').addEventListener('click',startGame);$('play-again-btn').addEventListener('click',startGame);$('back-home-btn').addEventListener('click',home);$('reset-progress-btn').addEventListener('click',reset);$('skip-card-btn').addEventListener('click',()=>record(false));$('guess-card-btn').addEventListener('click',()=>record(true));info();
+</script></body></html>
